@@ -982,8 +982,13 @@ static bool cli_start(void) {
     return initialized;
 }
 
-static void cli_poll(void) {
-    last_update = time_now_us();
+static void cli_poll(ticks_t ticks) {
+    static ticks_t prev_cnt = 0;
+    static ticks_t ticks_cnt = 0;
+    ticks_cnt += ticks;
+    if (ticks_cnt - prev_cnt < 40000)
+        return;
+    prev_cnt = ticks_cnt;
 
     if (!initialized)
         return;

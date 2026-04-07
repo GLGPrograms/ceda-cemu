@@ -348,7 +348,9 @@ static void sio2_cleanup(void) {
     // (nothing to do at the moment)
 }
 
-static void sio2_poll(void) {
+static void sio2_poll(ticks_t ticks) {
+    (void)ticks;
+
     // try to read data from external serial peripherals
     for (size_t i = 0; i < ARRAY_SIZE(channels); ++i) {
         SIOChannel *channel = &channels[i];

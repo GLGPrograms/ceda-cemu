@@ -48,7 +48,14 @@ static bool serial_putChar(uint8_t c) {
     return true;
 }
 
-static void serial_poll(void) {
+static void serial_poll(ticks_t ticks) {
+    static ticks_t prev_cnt = 0;
+    static ticks_t ticks_cnt = 0;
+    ticks_cnt += ticks;
+    if (ticks_cnt - prev_cnt < 2083)
+        return;
+    prev_cnt = ticks_cnt;
+
     // NOLINTNEXTLINE Reason 1 (see .clang-tidy)
     struct timeval timeout;
     timeout.tv_sec = 0;

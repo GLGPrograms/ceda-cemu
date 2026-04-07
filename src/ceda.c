@@ -26,9 +26,11 @@
 #include "charmon.h"
 
 #include <assert.h>
+#include <stdint.h>
 
 #include <unistd.h>
 
+#define LOG_LEVEL LOG_LVL_INFO
 #include "log.h"
 
 static CEDAModule mod_bios;
@@ -87,9 +89,9 @@ static bool ceda_start(void) {
 
 static void ceda_poll(void) {
     for (unsigned int i = 0; i < ARRAY_SIZE(modules); ++i) {
-        void (*poll)(void) = modules[i]->poll;
+        void (*poll)(ticks_t) = modules[i]->poll;
         if (poll) {
-            poll();
+            poll(1);
         }
     }
 }
@@ -118,6 +120,12 @@ static void ceda_cleanup(void) {
     }
 }
 
+// These are all the same thing
+// but measured with different units
+#define CEDA_EMU_FREQ  100   // [Hz]
+#define CEDA_EMU_TICKS 40000 // [tick]
+#define CEDA_EMU_RTIME 10000 // [µs]
+
 int ceda_run(void) {
     int ret = 0;
 
@@ -134,24 +142,38 @@ int ceda_run(void) {
     cpu_pause(false);
 
     // main loop
-    for (;;) {
-        // poll all modules
-        ceda_poll();
+    bool quit = false;
+    while (!quit) {
+        const us_time_t start = time_now_us();
 
-        // decide wether to exit
-        if (gui_isQuit() || cli_isQuit()) {
-            break;
+        // advance emulator by CEDA_EMU_TICKS
+        for (int_least32_t tick = 0; tick < CEDA_EMU_TICKS && !quit; ++tick) {
+            // poll all modules
+            ceda_poll();
+
+            // decide wether to exit
+            if (gui_isQuit() || cli_isQuit()) {
+                LOG_INFO("ceda: quit emulator\n");
+                quit = true;
+            }
+            // decide wether to restart
+            if (cli_checkRestart()) {
+                if (!ceda_restart()) {
+                    LOG_ERR("ceda: error restarting machine: quit emulator\n");
+                    quit = true;
+                }
+            }
         }
-        if (cli_checkRestart()) {
-            if (!ceda_restart())
-                break;
+
+        // compute remaining real time for emulation
+        // and sleep host cpu accordingly
+        us_interval_t elapsed = time_now_us() - start;
+        us_interval_t remaining = (CEDA_EMU_RTIME - elapsed);
+        if (remaining > 0) {
+            usleep((__useconds_t)remaining); /* NOLINT */
+        } else {
+            LOG_WARN("ceda: slow emulator\n");
         }
-
-        // check for how long each module can sleep, and yield host cpu
-        ceda_remaining();
-
-        // retrieve and print modules performance metrics
-        ceda_performance();
     }
 
 err:

@@ -203,11 +203,16 @@ bool video_isStarted(void) {
     return started;
 }
 
-static void video_poll(void) {
-    const us_time_t now = time_now_us();
-    if (now < last_update + UPDATE_INTERVAL)
+static void video_poll(ticks_t ticks) {
+    // TODO(giomba): review this
+    // TODO(giomba): every input ticks is 3.75 output ticks
+    // pixel clock = 15MHz / CPU clock = 4MHz = 3.75
+    static ticks_t prev_cnt = 0;
+    static ticks_t ticks_cnt = 0;
+    ticks_cnt += ticks;
+    if (ticks_cnt - prev_cnt < 80000)
         return;
-    last_update = now;
+    prev_cnt = ticks_cnt;
 
     if (!started)
         return;

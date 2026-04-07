@@ -7,6 +7,7 @@
 #include "time.h"
 #include "type.h"
 
+#include <assert.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -14,10 +15,7 @@
 
 #include "log.h"
 
-#define CPU_CHUNK_CYCLES 4000
-#define CPU_FREQ         4000000                                       // [Hz]
-#define CPU_CHUNK_PERIOD (CPU_CHUNK_CYCLES * 1000L * 1000L / CPU_FREQ) // [us]
-#define CPU_PAUSE_PERIOD 20000 // [us] 20 ms => 50 Hz
+#define CPU_FREQ 4000000 // [Hz]
 
 static Z80 cpu;
 static bool pause = true;
@@ -43,17 +41,21 @@ static uint8_t cpu_fetch_opcode(void *context, uint16_t address) {
     return data;
 }
 
+static void cpu_poll(ticks_t ticks) {
+    assert(ticks >= 0);
+    assert(ticks == 1); // TODO(giomba): dev
 
-static void cpu_poll(void) {
-    last_update = time_now_us();
+    static ticks_t ticks_cnt = 0;
+    static ticks_t exec_cnt = 0;
 
     if (pause)
         return;
 
-    cycles += z80_run(&cpu, CPU_CHUNK_CYCLES);
-    cpu_update_performance();
-}
+    ticks_cnt += ticks;
 
+    if (exec_cnt < ticks_cnt)
+        exec_cnt += (ticks_t)z80_run(&cpu, (unsigned int)ticks);
+}
 
 void cpu_pause(bool enable) {
     pause = enable;

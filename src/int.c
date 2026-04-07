@@ -3,6 +3,7 @@
 #include "cpu.h"
 #include "macro.h"
 #include "module.h"
+#include "time.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -35,7 +36,9 @@ void int_irq(int_priority_t priority, uint8_t byte) {
     irqs[priority].byte = byte;
 }
 
-static void int_poll(void) {
+static void int_poll(ticks_t ticks) {
+    (void)ticks;
+
     if (pending == 0)
         return;
 
