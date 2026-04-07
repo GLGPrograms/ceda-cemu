@@ -56,13 +56,10 @@ typedef struct CEDAModule {
      * This routine must implement the logic to advance the module status,
      * eg. to execute some instructions, or to update the display.
      *
-     * A poll routine usually also updates a counter to remember the last time
-     * that has been called, in order to avoid re-running code when it is not
-     * actually needed, and possibly compute when to yield the host system CPU.
-     *
+     * Time increment is measured in emulator ticks.
+     * One emulator ticks is 250 ns (clock period at 4 MHz)
      */
-    void (*poll)(void);
-
+    void (*poll)(ticks_t);
 
     /**
      * @brief Release module dynamic resources to shut it down.
