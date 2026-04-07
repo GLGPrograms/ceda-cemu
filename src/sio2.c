@@ -449,7 +449,6 @@ void sio2_init(CEDAModule *mod) {
     mod->start = sio2_start;
     mod->restart = sio2_restart;
     mod->poll = sio2_poll;
-    mod->remaining = sio2_remaining;
     mod->cleanup = sio2_cleanup;
 
     sio2_restart();

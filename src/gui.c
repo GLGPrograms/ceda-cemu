@@ -12,8 +12,6 @@
 
 static bool started = false;
 static bool quit = false;
-#define UPDATE_INTERVAL 20000 // [us] 20 ms => 50 Hz
-static us_time_t last_update = 0;
 
 bool gui_isStarted(void) {
     return started;
@@ -50,13 +48,6 @@ static void gui_poll(void) {
     }
 }
 
-static long gui_remaining(void) {
-    const us_time_t now = time_now_us();
-    const us_time_t next_update = last_update + UPDATE_INTERVAL;
-    const us_time_t diff = next_update - now;
-    return diff;
-}
-
 static void gui_cleanup(void) {
     if (!started)
         return;
@@ -69,7 +60,6 @@ void gui_init(CEDAModule *mod) {
     mod->init = gui_init;
     mod->start = gui_start;
     mod->poll = gui_poll;
-    mod->remaining = gui_remaining;
     mod->cleanup = gui_cleanup;
 
     keyboard_init();

@@ -63,31 +63,6 @@ typedef struct CEDAModule {
      */
     void (*poll)(void);
 
-    /**
-     * @brief Return the remaining time before next update. [us]
-     *
-     * A remaining_handler_t must only do the minimal amount of computation
-     * needed to return the value of interest. Computation time must be
-     * negligible because the main CEDA emulator loop will call the handlers of
-     * all the modules in order to determine for how long to yield the CPU to
-     * the operating system.
-     *
-     * Usually, the remaming_handler_t just computes the time difference between
-     * the next expected update for the module (based on when poll has been
-     * called last time) and the current time.
-     *
-     */
-    remaining_handler_t remaining;
-
-    /**
-     * @brief Return the module performance.
-     *
-     * float* Pointer to float for the metric value.
-     * const char** Pointer to null-terminated string representing the
-     * measurement unit.
-     *
-     */
-    performance_handler_t performance;
 
     /**
      * @brief Release module dynamic resources to shut it down.

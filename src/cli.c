@@ -42,8 +42,6 @@ enum { BLOCK_BUFFER_SIZE = 4096 }; // big page-like stuff
 static bool initialized = false;
 static bool quit = false;
 static bool restart = false;
-static const us_interval_t UPDATE_INTERVAL = 20000; // [us] 20 ms => 50 Hz
-static us_time_t last_update = 0;                   // last poll() call
 
 static int sockfd = -1;
 static int connfd = -1;
@@ -1080,13 +1078,6 @@ static void cli_poll(void) {
     }
 }
 
-static us_interval_t cli_remaining(void) {
-    const us_time_t next_update = last_update + UPDATE_INTERVAL;
-    const us_time_t now = time_now_us();
-    const us_interval_t diff = next_update - now;
-    return diff;
-}
-
 void cli_cleanup(void) {
     if (!initialized)
         return;
@@ -1102,7 +1093,6 @@ void cli_init(CEDAModule *mod) {
     mod->init = cli_init;
     mod->start = cli_start;
     mod->poll = cli_poll;
-    mod->remaining = cli_remaining;
     mod->cleanup = cli_cleanup;
 
     struct sockaddr_in server_addr;

@@ -21,12 +21,6 @@
 
 static Z80 cpu;
 static bool pause = true;
-static unsigned long int cycles = 0;
-static us_time_t last_update = 0;
-static us_time_t update_interval = CPU_PAUSE_PERIOD;
-
-static float perf_value = 0;
-static const char *perf_unit = "ips";
 
 static uint8_t cpu_hook(void *context, uint16_t address);
 
@@ -49,25 +43,6 @@ static uint8_t cpu_fetch_opcode(void *context, uint16_t address) {
     return data;
 }
 
-static void cpu_performance(float *value, const char **unit) {
-    *value = perf_value;
-    *unit = perf_unit;
-}
-
-static void cpu_update_performance(void) {
-    static unsigned long int last_cycles = 0;
-    static us_time_t last_time = 0;
-
-    const us_time_t now = time_now_us();
-
-    const us_time_t diff_utime = now - last_time;
-    const unsigned long int diff_cycles = cycles - last_cycles;
-
-    perf_value = (float)diff_cycles / ((float)diff_utime / 1000.0F / 1000.0F);
-
-    last_time = now;
-    last_cycles = cycles;
-}
 
 static void cpu_poll(void) {
     last_update = time_now_us();
@@ -79,23 +54,12 @@ static void cpu_poll(void) {
     cpu_update_performance();
 }
 
-static long cpu_remaining(void) {
-    const us_time_t now = time_now_us();
-    const us_time_t next_update = last_update + update_interval;
-    const us_time_t diff = next_update - now;
-    return diff;
-}
 
 void cpu_pause(bool enable) {
     pause = enable;
 
     if (!pause)
         cpu.hook = NULL;
-
-    if (pause)
-        update_interval = CPU_PAUSE_PERIOD;
-    else
-        update_interval = CPU_CHUNK_PERIOD;
 }
 
 void cpu_reg(CpuRegs *regs) {
@@ -198,12 +162,9 @@ void cpu_init(CEDAModule *mod) {
     // init mod struct
     memset(mod, 0, sizeof(*mod));
     mod->init = cpu_init;
-    mod->start = NULL;
     mod->poll = cpu_poll;
-    mod->remaining = cpu_remaining;
     mod->cleanup = cpu_cleanup;
     mod->restart = cpu_restart;
-    mod->performance = cpu_performance;
 
     // init cpu
     memset(&cpu, 0, sizeof(cpu));

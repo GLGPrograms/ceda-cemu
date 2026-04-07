@@ -94,33 +94,6 @@ static void ceda_poll(void) {
     }
 }
 
-static void ceda_remaining(void) {
-    us_interval_t wait = LONG_MAX;
-    for (unsigned int i = 0; i < ARRAY_SIZE(modules); ++i) {
-        remaining_handler_t remaining = modules[i]->remaining;
-        if (!remaining) {
-            continue;
-        }
-        wait = MIN(remaining(), wait);
-    }
-    if (wait > 0) {
-        usleep((__useconds_t)wait); /* NOLINT */
-    }
-}
-
-static void ceda_performance(void) {
-    for (unsigned int i = 0; i < ARRAY_SIZE(modules); ++i) {
-        performance_handler_t perf = modules[i]->performance;
-        if (!perf) {
-            continue;
-        }
-        float value;
-        const char *unit;
-        perf(&value, &unit);
-        LOG_DEBUG("module %u: %f %s\n", i, value, unit);
-    }
-}
-
 static bool ceda_restart(void) {
     bool ret = false;
     for (unsigned int i = 0; i < ARRAY_SIZE(modules); ++i) {

@@ -37,9 +37,6 @@
 #define CGE_ROM_PATH  CEDA_PREFIX "/share/ceda/cge2412.bin"
 #define CGE_ROM_SIZE  (ceda_size_t)(4 * KiB)
 
-#define UPDATE_INTERVAL 20000 // [us] 20 ms => 50 Hz
-static us_time_t last_update = 0;
-
 static uint8_t mem_char[VIDEO_CHAR_MEM_SIZE];
 static uint8_t mem_attr[VIDEO_ATTR_MEM_SIZE];
 static uint8_t *mem = NULL; // pointer to current selected memory bank
@@ -52,9 +49,6 @@ static SDL_Surface *surface = NULL;
 static SDL_Renderer *renderer = NULL;
 static SDL_Palette *palette = NULL;
 static bool started = false;
-
-static float perf_value = 0;
-static const char *perf_unit = "fps";
 
 static unsigned long int fields = 0; // displayed video fields
 
@@ -207,26 +201,6 @@ static bool video_start(void) {
 
 bool video_isStarted(void) {
     return started;
-}
-
-static void video_performance(float *value, const char **unit) {
-    *value = perf_value;
-    *unit = perf_unit;
-}
-
-static void video_update_performance(void) {
-    static unsigned long int last_fields = 0;
-    static us_time_t last_time = 0;
-
-    const us_time_t now = time_now_us();
-
-    const us_time_t diff_utime = now - last_time;
-    const unsigned long int diff_fields = fields - last_fields;
-
-    perf_value = (float)diff_fields / ((float)diff_utime / 1000.0F / 1000.0F);
-
-    last_time = now;
-    last_fields = fields;
 }
 
 static void video_poll(void) {
@@ -425,16 +399,6 @@ static void video_poll(void) {
         LOG_ERR("cannot render present: %s\n", SDL_GetError());
     }
     SDL_UpdateWindowSurface(window);
-
-    // measure performance
-    video_update_performance();
-}
-
-static us_time_t video_remaining(void) {
-    const us_time_t now = time_now_us();
-    const us_time_t next_update = last_update + UPDATE_INTERVAL;
-    const us_time_t diff = next_update - now;
-    return diff;
 }
 
 static bool video_restart(void) {
@@ -450,9 +414,7 @@ void video_init(CEDAModule *mod) {
     mod->start = video_start;
     mod->restart = video_restart;
     mod->poll = video_poll;
-    mod->remaining = video_remaining;
     mod->cleanup = NULL;
-    mod->performance = video_performance;
 
     video_restart();
 }

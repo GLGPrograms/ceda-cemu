@@ -88,9 +88,6 @@ void speaker_init(CEDAModule *mod) {
     memset(mod, 0, sizeof(*mod));
     mod->init = speaker_init;
     mod->start = speaker_start;
-    mod->poll = NULL;
-    mod->remaining = NULL;
-    mod->cleanup = NULL;
 
     // a square wave
     for (size_t i = 0; i < SPEAKER_SAMPLE_SIZE; ++i) {
