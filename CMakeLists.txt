@@ -74,7 +74,7 @@ add_compile_definitions(CEDA_PREFIX="${CMAKE_INSTALL_PREFIX}")
 # Automatically add targets, with same properties
 function(add_ceda_target target)
 
-    target_compile_options(${target} PRIVATE -W -Wformat -Wall -Wundef -Wpointer-arith -Wcast-qual -Wwrite-strings -Wsign-compare -Wmissing-noreturn -Wextra -Wconversion -coverage)
+    target_compile_options(${target} PRIVATE -W -Wformat -Wall -Wundef -Wpointer-arith -Wcast-qual -Wwrite-strings -Wsign-compare -Wmissing-noreturn -Wextra -Wconversion )
 
     if(CMAKE_BUILD_TYPE MATCHES "Release")
         target_compile_options(${target} PRIVATE -Werror)
@@ -88,7 +88,7 @@ function(add_ceda_target target)
         SDL3_mixer
         inih
     )
-    target_link_options(${target} PRIVATE -coverage)
+    target_link_options(${target} PRIVATE )
 
     set_target_properties(${target} PROPERTIES C_CLANG_TIDY "${CLANG_TIDY_COMMAND}")
 
