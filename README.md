@@ -5,7 +5,7 @@ This time, written in plain old C.
 
 This software is released under the terms of the GNU GPLv3 license.
 
-![sample screenshot](img/ceda.gif)
+![sample screenshot](img/ceda.png)
 
 ## Build
 ```
@@ -38,6 +38,11 @@ In the command line, type:
 - `help` to get a full list of all supported commands;
 
 To emulate the `BOOT` key of the original keyboard, press `INS`.
+
+### Screenshots
+
+- [charset and special effects](img/ceda.gif)
+- [startup video](https://box.glgprograms.it/ceda/ceda-cemu-2026-11-26.mp4)
 
 ## Development
 The `script/` directory contains some useful script for development, mainly `script/build` and `script/test`.
