@@ -15,6 +15,7 @@
 # altera-struct-pack-align: it's just for performance, we don't need to optimize up to this level
 # altera-unroll-loop: it's just for performance, we don't need to optimize up to this level
 # bugprone-easily-swappable-parameters: loud warnings, with no clear advice on how to fix
+# bugprone-signed-bitwise: warns about undefined behaviour which might actually happen only with odd architectures
 # llvm-header-guard: warns when headers do not adhere to LLVM style, but this is not LLVM
 # llvmlibc-restrict-system-libc-headers: this is a desktop application, libc is useful
 # cppcoreguidelines*: this is a C application, not a C++ one
@@ -37,6 +38,7 @@ Checks: >
   -altera-struct-pack-align,
   -altera-unroll-loops,
   -bugprone-easily-swappable-parameters,
+  -bugprone-signed-bitwise,
   -llvm-header-guard,
   -llvmlibc-restrict-system-libc-headers,
   -cppcoreguidelines*,
@@ -51,9 +53,13 @@ Checks: >
   -readability-avoid-unconditional-preprocessor-if,
   -readability-implicit-bool-conversion,
   -readability-magic-numbers,
+  -readability-redundant-nested-if,
+  -readability-redundant-parentheses,
   -readability-use-concise-preprocessor-directives
 
 CheckOptions:
+  - key: bugprone-signed-bitwise.IgnorePositiveIntegerLiterals
+    value: true
   - key: readability-magic-numbers.IgnorePowersOf2IntegerValues
     value: true
   - key: readability-magic-numbers.IgnoredIntegerValues

@@ -1,6 +1,7 @@
 #include "sio2.h"
 
 #include <assert.h>
+// NOLINTNEXTLINE: false positive
 #include <ctype.h>
 #include <stdint.h>
 #include <string.h>

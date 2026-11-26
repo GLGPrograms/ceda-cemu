@@ -24,7 +24,7 @@ typedef enum fdc_cmd_t {
     FDC_SEEK = 0x0F,
     FDC_SCAN_EQUAL = 0x11,
     FDC_SCAN_LOW_EQUAL = 0x19,
-    FDC_SCAN_HIGH_EQUAL = 0x1D
+    FDC_SCAN_HIGH_EQUAL = 0x1D,
 } fdc_cmd_t;
 
 // Some commands carry argument bits in MSb
