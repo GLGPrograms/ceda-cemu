@@ -196,6 +196,11 @@ static bool video_start(void) {
         LOG_ERR("unable to set palette colors: %s\n", SDL_GetError());
     }
 
+    if (!SDL_SetSurfacePalette(surface, palette)) {
+        LOG_ERR("unable to set surface palette: %s\n", SDL_GetError());
+        return false;
+    }
+
     started = true;
     return true;
 }
@@ -406,13 +411,11 @@ static void video_poll(void) {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
     SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
-    if (texture == NULL)
+    if (texture == NULL) {
         LOG_ERR("no texture: %s\n", SDL_GetError());
-    bool ok = SDL_SetTexturePalette(texture, palette);
-    if (!ok) {
-        LOG_ERR("cannot set texture palette: %s\n", SDL_GetError());
+        return;
     }
-    ok = SDL_RenderTexture(renderer, texture, NULL, NULL);
+    bool ok = SDL_RenderTexture(renderer, texture, NULL, NULL);
     if (!ok) {
         LOG_ERR("cannot render texture: %s\n", SDL_GetError());
     }
