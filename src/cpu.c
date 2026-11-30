@@ -43,7 +43,6 @@ static uint8_t cpu_fetch_opcode(void *context, uint16_t address) {
 
 static void cpu_poll(ticks_t ticks) {
     assert(ticks >= 0);
-    assert(ticks == 1); // TODO(giomba): dev
 
     static ticks_t ticks_cnt = 0;
     static ticks_t exec_cnt = 0;
