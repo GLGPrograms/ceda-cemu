@@ -30,6 +30,7 @@ static struct {
     ceda_string_t *bios_rom_path;
     ceda_string_t *char_rom_path;
     ceda_string_t *cge_rom_path;
+    ceda_string_t *cpm_disk_path;
 } conf;
 
 static conf_tuple_t conf_tuples[] = {
@@ -38,6 +39,7 @@ static conf_tuple_t conf_tuples[] = {
     {"path", "bios_rom", CONF_STR, (void *)&conf.bios_rom_path},
     {"path", "char_rom", CONF_STR, (void *)&conf.char_rom_path},
     {"path", "cge_rom", CONF_STR, (void *)&conf.cge_rom_path},
+    {"path", "cpm_disk", CONF_STR, (void *)&conf.cpm_disk_path},
     {NULL, NULL, CONF_NONE, NULL},
 };
 

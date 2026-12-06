@@ -29,3 +29,7 @@ charmon_installed = false
 
 # Custom path for Character Generator (Extended) ROM, else default is used
 # cge_rom = /path/to/rom.bin
+
+# Custom path for CPM/Operating System disk
+# cpm_disk = /path/to/disk.bin
+
