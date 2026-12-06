@@ -78,13 +78,21 @@ uint8_t int_pop(void) {
     return byte;
 }
 
-void int_init(CEDAModule *mod) {
+static bool int_restart(void) {
     // cancel any pending interrupt request
     for (size_t i = 0; i < ARRAY_SIZE(irqs); ++i) {
         irqs[i].request = false;
     }
+    pending = 0;
+
+    return true;
+}
+
+void int_init(CEDAModule *mod) {
+    int_restart();
 
     // initialize module struct
     mod->init = int_init;
     mod->poll = int_poll;
+    mod->restart = int_restart;
 }
