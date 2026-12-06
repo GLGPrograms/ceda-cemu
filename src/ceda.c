@@ -155,8 +155,14 @@ int ceda_run(void) {
         goto err;
     }
 
-    // mount operating system disk (if any), and ignore errors
-    floppy_load_image(CEDA_PREFIX "/share/ceda/SANCO-CPM22_us.bin", 0);
+    // mount configured operating system disk (if any),
+    // or revert to default one (if present),
+    // and ignore errors in any case
+    const char *cpm_disk_path = conf_getString("path", "cpm_disk");
+    if (cpm_disk_path == NULL) {
+        cpm_disk_path = CEDA_PREFIX "/share/ceda/SANCO-CPM22_us.bin";
+    }
+    floppy_load_image(cpm_disk_path, 0);
 
     cpu_pause(false);
 
